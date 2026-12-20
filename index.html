@@ -2,282 +2,399 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07110d">
 <title>AVIATOR AI TRACKER</title>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  color-scheme: dark;
+  --bg: #07110d;
+  --panel: #101d17;
+  --panel2: #14251c;
+  --line: #294234;
+  --green: #35d07f;
+  --text: #edf7f0;
+  --muted: #9ab2a2;
+  --red: #ff7272;
 }
+
+* { box-sizing: border-box; }
 
 body {
-  background: #07110d;
-  color: white;
-  font-family: Arial, sans-serif;
-  padding: 15px;
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.container {
-  max-width: 750px;
+.wrap {
+  max-width: 1050px;
   margin: auto;
+  padding: 20px 14px 45px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
 
 h1 {
-  color: #35d07f;
-  text-align: center;
+  font-size: 23px;
+  margin: 0;
+  letter-spacing: .5px;
 }
 
-h2 {
-  color: #35d07f;
-  font-size: 19px;
-}
-
-.box {
-  background: #14251c;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 12px;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0;
-  border-radius: 7px;
-  border: 1px solid #45604f;
-  background: #07110d;
-  color: white;
-}
-
-button {
-  padding: 12px;
-  margin: 5px 2px;
-  border: none;
-  border-radius: 7px;
-  background: #35d07f;
-  color: #07110d;
-  font-weight: bold;
-}
-
-.secondary {
-  background: #314b3b;
-  color: white;
-}
-
-.stat {
-  background: #20372a;
-  padding: 13px;
-  margin: 8px 0;
-  border-radius: 8px;
-}
-
-.hidden {
-  display: none;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
+.sub {
+  color: var(--muted);
   font-size: 13px;
 }
 
-td, th {
-  padding: 10px 5px;
-  border-bottom: 1px solid #45604f;
-  text-align: left;
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 17px;
+  margin: 14px 0;
 }
 
-#message, #saveMessage, #importMessage {
-  padding: 10px;
-  color: #ffcf70;
+h2 {
+  font-size: 17px;
+  margin: 0 0 13px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+input, button {
+  font: inherit;
+  border-radius: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+
+input {
+  background: #09140e;
+  color: var(--text);
+  min-width: 0;
+  flex: 1;
+}
+
+button {
+  background: var(--green);
+  color: #062012;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.hidden { display: none !important; }
+
+.status {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
   overflow-wrap: anywhere;
 }
 
-.chart-container {
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  padding: 13px;
+  border-radius: 12px;
+}
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat strong {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.chart-box {
   position: relative;
   width: 100%;
   height: 280px;
 }
 
-small {
-  color: #c5d5ca;
-  line-height: 1.6;
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 350px;
 }
 
-.filter-row {
-  margin: 10px 0;
+th, td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
 }
 
+th {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #1c3929;
+  color: #8af0b4;
+  font-size: 12px;
+}
+
+.notice {
+  background: #18291f;
+  border-left: 3px solid var(--green);
+  padding: 11px;
+  border-radius: 6px;
+  color: #c5d8cc;
+  font-size: 13px;
+}
+
+.filters input {
+  max-width: 200px;
+}
+
+@media(max-width:700px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart-box {
+    height: 240px;
+  }
+
+  h1 { font-size: 20px; }
+
+  .panel { padding: 14px; }
+}
 </style>
 </head>
 
 <body>
+<div class="wrap">
 
-<div class="container">
+<header class="top">
+  <div>
+    <h1>AVIATOR AI TRACKER</h1>
+    <div class="sub">Historical results and statistical analysis</div>
+  </div>
+  <button id="signOutBtn" class="secondary hidden">Sign out</button>
+</header>
 
-<h1>AVIATOR AI TRACKER</h1>
+<section id="authPanel" class="panel">
+  <h2>Sign in or create an account</h2>
 
-<div id="authBox" class="box">
+  <div class="row">
+    <input id="email" type="email" placeholder="Email address" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  </div>
 
-<h2>Account Access</h2>
+  <div class="row" style="margin-top:10px">
+    <button id="signInBtn">Sign in</button>
+    <button id="signUpBtn" class="secondary">Create account</button>
+  </div>
 
-<input id="email" type="email"
-placeholder="Enter your email address">
+  <div id="authStatus" class="status">
+    Sign in to access your saved results.
+  </div>
+</section>
 
-<input id="password" type="password"
-placeholder="Enter your password">
+<main id="appPanel" class="hidden">
 
-<button id="createBtn">Create Account</button>
-<button id="loginBtn" class="secondary">Sign In</button>
+  <section class="panel">
+    <h2>Add a completed round</h2>
 
-<div id="message">Enter your details to continue.</div>
+    <div class="row">
+      <input id="multiplierInput" type="number" min="1" step="0.01"
+      inputmode="decimal" placeholder="Enter multiplier, e.g. 2.45">
+      <button id="addBtn">Save result</button>
+    </div>
 
-</div>
+    <div id="appStatus" class="status">
+      Enter a multiplier after the round has ended.
+    </div>
+  </section>
 
-<div id="dashboard" class="hidden">
+  <section class="panel">
+    <h2>Import historical results</h2>
 
-<div class="box">
+    <p class="sub">
+      Select a CSV file containing a multiplier column.
+    </p>
 
-<h2>Add Completed Round</h2>
+    <div class="row">
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <button id="importBtn">Import CSV</button>
+    </div>
 
-<input id="multiplier" type="number"
-min="1" step="0.01"
-placeholder="Enter multiplier, e.g. 2.45">
+    <div id="importStatus" class="status"></div>
+  </section>
 
-<button id="saveBtn">Save Result</button>
-<button id="logoutBtn" class="secondary">Sign Out</button>
+  <section class="panel">
+    <h2>Filter results by date</h2>
 
-<div id="saveMessage"></div>
+    <div class="row filters">
+      <label class="sub">From
+        <input id="startDate" type="date">
+      </label>
 
-</div>
+      <label class="sub">To
+        <input id="endDate" type="date">
+      </label>
 
-<div class="box">
+      <button id="filterBtn">Apply filter</button>
+      <button id="clearFilterBtn" class="secondary">Clear</button>
+    </div>
 
-<h2>Import Historical Results</h2>
+    <div id="filterStatus" class="status">
+      Showing all recorded results.
+    </div>
+  </section>
 
-<small>
-Select a CSV file containing your multipliers.
-Use one multiplier per row under a column named multiplier.
-</small>
+  <section class="panel">
+    <h2>Historical summary</h2>
 
-<input id="csvFile" type="file" accept=".csv,text/csv">
+    <div class="grid">
+      <div class="stat">
+        <small>Total rounds</small>
+        <strong id="total">0</strong>
+      </div>
 
-<button id="importBtn">Import CSV Results</button>
+      <div class="stat">
+        <small>Average</small>
+        <strong id="average">0.00x</strong>
+      </div>
 
-<div id="importMessage"></div>
+      <div class="stat">
+        <small>Highest</small>
+        <strong id="highest">0.00x</strong>
+      </div>
 
-</div>
+      <div class="stat">
+        <small>Lowest</small>
+        <strong id="lowest">0.00x</strong>
+      </div>
 
-<div class="box">
+      <div class="stat">
+        <small>10x and above</small>
+        <strong id="tenPlus">0</strong>
+      </div>
+    </div>
+  </section>
 
-<h2>Analysis Date Filter</h2>
+  <section class="panel">
+    <h2>Multiplier History</h2>
+    <div class="chart-box">
+      <canvas id="historyChart"></canvas>
+    </div>
+  </section>
 
-<div class="filter-row">
-<label>Start date</label>
-<input id="startDate" type="date">
-</div>
+  <section class="panel">
+    <h2>Multiplier Distribution</h2>
+    <div class="chart-box">
+      <canvas id="distributionChart"></canvas>
+    </div>
+  </section>
 
-<div class="filter-row">
-<label>End date</label>
-<input id="endDate" type="date">
-</div>
+  <section class="panel">
+    <h2>Multiplier distribution details</h2>
 
-<button id="filterBtn">Apply Filter</button>
-<button id="resetBtn" class="secondary">Show All Results</button>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Range</th>
+            <th>Rounds</th>
+            <th>Share</th>
+          </tr>
+        </thead>
+        <tbody id="distribution"></tbody>
+      </table>
+    </div>
+  </section>
 
-<div id="filterMessage"></div>
+  <section class="panel">
+    <h2>Daily session analysis</h2>
 
-</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Rounds</th>
+            <th>Average</th>
+            <th>Highest</th>
+          </tr>
+        </thead>
+        <tbody id="dailyBody"></tbody>
+      </table>
+    </div>
+  </section>
 
-<div class="box">
+  <section class="panel">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Recent results</h2>
 
-<h2>Statistics</h2>
+      <div class="row">
+        <button id="exportBtn" class="secondary">Export CSV</button>
+        <button id="refreshBtn" class="secondary">Refresh</button>
+      </div>
+    </div>
 
-<div class="stat">
-Total Rounds: <strong id="total">0</strong>
-</div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>Multiplier</th>
+            <th>Category</th>
+            <th>Date and time</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
 
-<div class="stat">
-Average: <strong id="average">0.00x</strong>
-</div>
+    <div id="emptyState" class="status">
+      No results saved yet.
+    </div>
+  </section>
 
-<div class="stat">
-Highest: <strong id="highest">0.00x</strong>
-</div>
+  <p class="notice">
+    This tracker analyses historical results that you record.
+    Past multipliers do not reliably predict future rounds.
+    The statistics are descriptive and should not be treated
+    as guaranteed betting signals.
+  </p>
 
-<div class="stat">
-Lowest: <strong id="lowest">0.00x</strong>
-</div>
-
-<div class="stat">
-Results of 10x or above:
-<strong id="tenPlus">0</strong>
-</div>
-
-</div>
-
-<div class="box">
-
-<h2>Multiplier History</h2>
-
-<small>
-Recorded multipliers across the selected period.
-</small>
-
-<div class="chart-container">
-<canvas id="historyChart"></canvas>
-</div>
-
-</div>
-
-<div class="box">
-
-<h2>Multiplier Distribution</h2>
-
-<div class="chart-container">
-<canvas id="distributionChart"></canvas>
-</div>
-
-<div id="distribution"></div>
-
-</div>
-
-<div class="box">
-
-<h2>Daily Session Analysis</h2>
-
-<div id="sessionAnalysis"></div>
-
-</div>
-
-<div class="box">
-
-<h2>Recent Results</h2>
-
-<table>
-
-<thead>
-<tr>
-<th>Multiplier</th>
-<th>Date</th>
-</tr>
-</thead>
-
-<tbody id="history"></tbody>
-
-</table>
-
-</div>
-
-<p>
-This dashboard analyses recorded historical results.
-Past multipliers cannot reliably predict the next round.
-</p>
-
-</div>
+</main>
 </div>
 
 <script type="module">
@@ -285,620 +402,533 @@ Past multipliers cannot reliably predict the next round.
 import { createClient }
 from "https://esm.sh/@supabase/supabase-js@2";
 
+import Chart from "https://esm.sh/chart.js/auto";
+
 const SUPABASE_URL =
 "https://tguystvbjucqaxxlrdci.supabase.co";
 
 const SUPABASE_KEY =
 "sb_publishable_dgp6N07U5bu-SZ4pVBq5wQ_nDFMNyHX";
 
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const $ = id => document.getElementById(id);
-
-let user = null;
 let results = [];
 let filteredResults = [];
-
+let currentUser = null;
 let historyChart = null;
 let distributionChart = null;
 
-function message(text) {
-  $("message").textContent = text;
+const $ = id => document.getElementById(id);
+
+const fmt = n => Number(n).toFixed(2) + "x";
+
+function category(v) {
+  if (v < 1.5) return "Below 1.50x";
+  if (v < 2) return "1.50x–1.99x";
+  if (v < 5) return "2.00x–4.99x";
+  if (v < 10) return "5.00x–9.99x";
+  return "10.00x+";
 }
 
-function showDashboard() {
-  $("authBox").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
+const ranges = [
+  {name:"Below 1.50x", test:v=>v<1.5},
+  {name:"1.50x–1.99x", test:v=>v>=1.5&&v<2},
+  {name:"2.00x–4.99x", test:v=>v>=2&&v<5},
+  {name:"5.00x–9.99x", test:v=>v>=5&&v<10},
+  {name:"10.00x+", test:v=>v>=10}
+];
+
+function setStatus(message, error=false) {
+  $("appStatus").textContent = message;
+  $("appStatus").style.color =
+    error ? "var(--red)" : "var(--muted)";
 }
 
-function showLogin() {
-  $("authBox").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
+function setAuthStatus(message, error=false) {
+  $("authStatus").textContent = message;
+  $("authStatus").style.color =
+    error ? "var(--red)" : "var(--muted)";
 }
 
-/* ACCOUNT CREATION */
-
-async function createAccount() {
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    message("Enter your email and password.");
-    return;
-  }
-
-  if (password.length < 6) {
-    message("Password must have at least 6 characters.");
-    return;
-  }
-
-  message("Creating account...");
-
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password
-  });
-
-  if (error) {
-    message(error.message);
-    return;
-  }
-
-  if (data.session) {
-    user = data.user;
-    showDashboard();
-    await loadResults();
-  } else {
-    message("Account created. Confirm your email, then sign in.");
-  }
+function showSignedIn(user) {
+  currentUser = user;
+  $("authPanel").classList.add("hidden");
+  $("appPanel").classList.remove("hidden");
+  $("signOutBtn").classList.remove("hidden");
 }
 
-/* SIGN IN */
+function showSignedOut() {
+  currentUser = null;
+  results = [];
+  filteredResults = [];
 
-async function signIn() {
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    message("Enter your email and password.");
-    return;
-  }
-
-  message("Signing in...");
-
-  const { data, error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
-  if (error) {
-    message(error.message);
-    return;
-  }
-
-  user = data.user;
-
-  showDashboard();
-
-  await loadResults();
+  $("authPanel").classList.remove("hidden");
+  $("appPanel").classList.add("hidden");
+  $("signOutBtn").classList.add("hidden");
 }
-
-/* LOAD DATABASE RESULTS */
 
 async function loadResults() {
+  if (!currentUser) return;
 
-  $("saveMessage").textContent = "Loading results...";
+  setStatus("Loading your saved results...");
 
-  const { data, error } = await supabase
+  const {data,error} = await db
     .from("aviator_results")
     .select("id,user_id,multiplier,created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(10000);
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
 
   if (error) {
-    $("saveMessage").textContent = error.message;
+    setStatus("Could not load results: "+error.message,true);
     return;
   }
 
   results = data || [];
-
-  filteredResults = [...results];
-
-  updateDashboard();
-
-  $("saveMessage").textContent =
-    "Results loaded successfully.";
+  applyFilters();
+  setStatus("Your results are synced with your account.");
 }
 
-/* SAVE ONE RESULT */
-
-async function saveResult() {
-
-  const value = Number($("multiplier").value);
-
-  if (!Number.isFinite(value) || value < 1) {
-    $("saveMessage").textContent =
-      "Enter a valid multiplier.";
-    return;
-  }
-
-  $("saveMessage").textContent = "Saving...";
-
-  const { error } = await supabase
-    .from("aviator_results")
-    .insert({
-      user_id: user.id,
-      multiplier: value
-    });
-
-  if (error) {
-    $("saveMessage").textContent = error.message;
-    return;
-  }
-
-  $("multiplier").value = "";
-
-  await loadResults();
-
-  $("saveMessage").textContent =
-    "Result saved successfully.";
-}
-
-/* CSV IMPORT */
-
-async function importCSV() {
-
-  const file = $("csvFile").files[0];
-
-  if (!file) {
-    $("importMessage").textContent =
-      "Please select a CSV file.";
-    return;
-  }
-
-  $("importBtn").disabled = true;
-
-  try {
-
-    const text = await file.text();
-
-    const lines = text
-      .replace(/^\uFEFF/, "")
-      .split(/\r?\n/)
-      .filter(line => line.trim() !== "");
-
-    const values = [];
-
-    for (let i = 0; i < lines.length; i++) {
-
-      const firstColumn = lines[i]
-        .split(",")[0]
-        .trim()
-        .replace(/^["']|["']$/g, "");
-
-      if (i === 0 && isNaN(Number(firstColumn))) {
-        continue;
-      }
-
-      const value = Number(firstColumn);
-
-      if (!Number.isFinite(value) || value < 1) {
-        throw new Error(
-          "Invalid multiplier on row " + (i + 1)
-        );
-      }
-
-      values.push(value);
-    }
-
-    if (values.length === 0) {
-      throw new Error("No valid multipliers found.");
-    }
-
-    $("importMessage").textContent =
-      values.length + " results found. Saving...";
-
-    let saved = 0;
-
-    for (let i = 0; i < values.length; i += 500) {
-
-      const batch = values.slice(i, i + 500).map(value => ({
-        user_id: user.id,
-        multiplier: value
-      }));
-
-      const { error } = await supabase
-        .from("aviator_results")
-        .insert(batch);
-
-      if (error) {
-        throw new Error(
-          "Import stopped after " + saved +
-          " records. " + error.message
-        );
-      }
-
-      saved += batch.length;
-    }
-
-    $("importMessage").textContent =
-      saved + " results imported successfully.";
-
-    $("csvFile").value = "";
-
-    await loadResults();
-
-  } catch (error) {
-
-    $("importMessage").textContent =
-      "Import error: " + error.message;
-
-  } finally {
-
-    $("importBtn").disabled = false;
-
-  }
-}
-
-/* DATE FILTER */
-
-function applyFilter() {
-
+function applyFilters() {
   const start = $("startDate").value;
   const end = $("endDate").value;
 
-  if (start && end && start > end) {
-    $("filterMessage").textContent =
-      "Start date cannot be after end date.";
-    return;
-  }
-
   filteredResults = results.filter(r => {
-
     const date = new Date(r.created_at);
+    const day = [
+      date.getFullYear(),
+      String(date.getMonth()+1).padStart(2,"0"),
+      String(date.getDate()).padStart(2,"0")
+    ].join("-");
 
-    if (start) {
-      const startDate = new Date(start + "T00:00:00");
-      if (date < startDate) return false;
-    }
-
-    if (end) {
-      const endDate = new Date(end + "T23:59:59.999");
-      if (date > endDate) return false;
-    }
-
-    return true;
+    return (!start || day >= start) &&
+           (!end || day <= end);
   });
 
-  $("filterMessage").textContent =
-    filteredResults.length + " matching results.";
+  $("filterStatus").textContent =
+    "Showing "+filteredResults.length+
+    " of "+results.length+" recorded results.";
 
-  updateDashboard();
+  render();
 }
 
-function resetFilter() {
-
-  $("startDate").value = "";
-  $("endDate").value = "";
-
-  filteredResults = [...results];
-
-  $("filterMessage").textContent =
-    "Showing all recorded results.";
-
-  updateDashboard();
-}
-
-/* UPDATE ALL DASHBOARD ELEMENTS */
-
-function updateDashboard() {
-
-  const values = filteredResults.map(
-    r => Number(r.multiplier)
-  );
+function render() {
+  const values = filteredResults
+    .map(r=>Number(r.multiplier))
+    .filter(Number.isFinite);
 
   const total = values.length;
 
   $("total").textContent = total;
 
-  $("average").textContent =
-    total
-      ? (values.reduce((a,b) => a+b, 0) / total).toFixed(2) + "x"
-      : "0.00x";
+  $("average").textContent = total
+    ? fmt(values.reduce((a,b)=>a+b,0)/total)
+    : "0.00x";
 
-  $("highest").textContent =
-    total ? Math.max(...values).toFixed(2) + "x" : "0.00x";
+  $("highest").textContent = total
+    ? fmt(Math.max(...values))
+    : "0.00x";
 
-  $("lowest").textContent =
-    total ? Math.min(...values).toFixed(2) + "x" : "0.00x";
+  $("lowest").textContent = total
+    ? fmt(Math.min(...values))
+    : "0.00x";
 
   $("tenPlus").textContent =
-    values.filter(v => v >= 10).length;
+    values.filter(v=>v>=10).length;
 
-  updateDistribution(values);
-  updateHistoryChart();
-  updateSessions();
-  updateHistoryTable();
-}
+  renderDistribution(values);
+  renderHistoryChart();
+  renderDistributionChart(values);
+  renderDailyAnalysis();
 
-/* DISTRIBUTION CHART */
+  $("resultsBody").innerHTML =
+    filteredResults.slice(0,100).map(r=>{
+      const v = Number(r.multiplier);
 
-function updateDistribution(values) {
-
-  const categories = [
-    ["Below 1.50x", v => v < 1.5],
-    ["1.50x to 1.99x", v => v >= 1.5 && v < 2],
-    ["2.00x to 4.99x", v => v >= 2 && v < 5],
-    ["5.00x to 9.99x", v => v >= 5 && v < 10],
-    ["10.00x and above", v => v >= 10]
-  ];
-
-  const counts = categories.map(
-    ([name, test]) => values.filter(test).length
-  );
-
-  const total = values.length;
-
-  $("distribution").innerHTML =
-    categories.map(([name], i) => {
-
-      const percentage = total
-        ? (counts[i] / total * 100).toFixed(1)
-        : "0.0";
-
-      return `
-        <div class="stat">
-          ${name}: ${counts[i]} (${percentage}%)
-        </div>
-      `;
-
+      return `<tr>
+        <td><span class="pill">${fmt(v)}</span></td>
+        <td>${category(v)}</td>
+        <td>${new Date(r.created_at).toLocaleString()}</td>
+      </tr>`;
     }).join("");
 
-  if (distributionChart) {
-    distributionChart.destroy();
-  }
-
-  distributionChart = new Chart(
-    $("distributionChart"),
-    {
-      type: "bar",
-
-      data: {
-        labels: categories.map(c => c[0]),
-
-        datasets: [{
-          label: "Number of rounds",
-          data: counts
-        }]
-      },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: {
-              color: "white",
-              precision: 0
-            }
-          },
-
-          x: {
-            ticks: {
-              color: "white"
-            }
-          }
-        },
-
-        plugins: {
-          legend: {
-            labels: {
-              color: "white"
-            }
-          }
-        }
-      }
-    }
-  );
+  $("emptyState").classList.toggle("hidden",total>0);
 }
 
-/* HISTORY LINE CHART */
+function renderDistribution(values) {
+  const total = values.length;
 
-function updateHistoryChart() {
+  $("distribution").innerHTML = ranges.map(range=>{
+    const count = values.filter(range.test).length;
+    const share = total ? (count/total*100).toFixed(1) : "0.0";
 
+    return `<tr>
+      <td>${range.name}</td>
+      <td>${count}</td>
+      <td>${share}%</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderHistoryChart() {
   const ordered = [...filteredResults].reverse();
 
-  const labels = ordered.map(
-    (r, i) => "Round " + (i + 1)
-  );
+  const labels = ordered.map((r,i)=>i+1);
+  const values = ordered.map(r=>Number(r.multiplier));
 
-  const values = ordered.map(
-    r => Number(r.multiplier)
-  );
+  if (historyChart) historyChart.destroy();
 
-  if (historyChart) {
-    historyChart.destroy();
-  }
-
-  historyChart = new Chart(
-    $("historyChart"),
-    {
-      type: "line",
-
-      data: {
-        labels,
-
-        datasets: [{
-          label: "Multiplier",
-          data: values,
-          tension: 0.2,
-          fill: false
-        }]
+  historyChart = new Chart($("historyChart"),{
+    type:"line",
+    data:{
+      labels:labels,
+      datasets:[{
+        label:"Multiplier",
+        data:values,
+        borderColor:"#35d07f",
+        backgroundColor:"rgba(53,208,127,0.12)",
+        fill:true,
+        tension:0.25,
+        pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          labels:{color:"#edf7f0"}
+        }
       },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: {
-              color: "white"
-            }
-          },
-
-          x: {
-            ticks: {
-              color: "white",
-              maxTicksLimit: 10
-            }
+      scales:{
+        x:{
+          ticks:{color:"#9ab2a2"},
+          title:{
+            display:true,
+            text:"Recorded round",
+            color:"#9ab2a2"
           }
         },
-
-        plugins: {
-          legend: {
-            labels: {
-              color: "white"
-            }
+        y:{
+          beginAtZero:true,
+          ticks:{color:"#9ab2a2"},
+          title:{
+            display:true,
+            text:"Multiplier",
+            color:"#9ab2a2"
           }
         }
       }
     }
-  );
+  });
 }
 
-/* DAILY SESSION ANALYSIS */
+function renderDistributionChart(values) {
+  const counts = ranges.map(range=>
+    values.filter(range.test).length
+  );
 
-function updateSessions() {
+  if (distributionChart) distributionChart.destroy();
 
-  const sessions = {};
-
-  filteredResults.forEach(r => {
-
-    const day = new Date(r.created_at)
-      .toLocaleDateString();
-
-    if (!sessions[day]) {
-      sessions[day] = [];
+  distributionChart = new Chart($("distributionChart"),{
+    type:"bar",
+    data:{
+      labels:ranges.map(r=>r.name),
+      datasets:[{
+        label:"Number of rounds",
+        data:counts,
+        backgroundColor:[
+          "#ff7272",
+          "#e9b44c",
+          "#35d07f",
+          "#3f9ee8",
+          "#a78bfa"
+        ],
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          labels:{color:"#edf7f0"}
+        }
+      },
+      scales:{
+        x:{ticks:{color:"#9ab2a2"}},
+        y:{
+          beginAtZero:true,
+          ticks:{
+            color:"#9ab2a2",
+            precision:0
+          }
+        }
+      }
     }
+  });
+}
 
-    sessions[day].push(Number(r.multiplier));
+function renderDailyAnalysis() {
+  const days = {};
 
+  filteredResults.forEach(r=>{
+    const date = new Date(r.created_at);
+    const key = date.toLocaleDateString();
+    const value = Number(r.multiplier);
+
+    if (!days[key]) days[key] = [];
+    days[key].push(value);
   });
 
-  const days = Object.keys(sessions);
+  const rows = Object.entries(days).map(([date,values])=>{
+    const average =
+      values.reduce((a,b)=>a+b,0)/values.length;
 
-  if (days.length === 0) {
-    $("sessionAnalysis").textContent =
-      "No session data available.";
+    return `<tr>
+      <td>${date}</td>
+      <td>${values.length}</td>
+      <td>${fmt(average)}</td>
+      <td>${fmt(Math.max(...values))}</td>
+    </tr>`;
+  });
+
+  $("dailyBody").innerHTML =
+    rows.length ? rows.join("") :
+    '<tr><td colspan="4">No daily data available.</td></tr>';
+}
+
+async function signIn() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    setAuthStatus("Enter your email address and password.",true);
     return;
   }
 
-  $("sessionAnalysis").innerHTML =
-    days.map(day => {
+  setAuthStatus("Signing in...");
 
-      const values = sessions[day];
+  const {data,error} = await db.auth.signInWithPassword({
+    email,password
+  });
 
-      const average = (
-        values.reduce((a,b) => a+b, 0) /
-        values.length
-      ).toFixed(2);
-
-      const highest = Math.max(...values).toFixed(2);
-
-      return `
-        <div class="stat">
-          <strong>${day}</strong><br>
-          Rounds: ${values.length}<br>
-          Average: ${average}x<br>
-          Highest: ${highest}x
-        </div>
-      `;
-
-    }).join("");
-}
-
-/* RECENT RESULTS TABLE */
-
-function updateHistoryTable() {
-
-  $("history").innerHTML =
-    filteredResults.slice(0, 100).map(r => {
-
-      const date = new Date(r.created_at)
-        .toLocaleString();
-
-      return `
-        <tr>
-          <td>${Number(r.multiplier).toFixed(2)}x</td>
-          <td>${date}</td>
-        </tr>
-      `;
-
-    }).join("");
-}
-
-/* SIGN OUT */
-
-async function signOut() {
-
-  await supabase.auth.signOut();
-
-  user = null;
-  results = [];
-  filteredResults = [];
-
-  showLogin();
-
-  message("You have signed out.");
-}
-
-/* BUTTON EVENTS */
-
-$("createBtn").addEventListener("click", createAccount);
-$("loginBtn").addEventListener("click", signIn);
-$("saveBtn").addEventListener("click", saveResult);
-$("importBtn").addEventListener("click", importCSV);
-$("logoutBtn").addEventListener("click", signOut);
-$("filterBtn").addEventListener("click", applyFilter);
-$("resetBtn").addEventListener("click", resetFilter);
-
-/* CHECK EXISTING LOGIN */
-
-supabase.auth.getSession().then(
-  async ({ data, error }) => {
-
-    if (error) {
-      message(error.message);
-      return;
-    }
-
-    if (data.session) {
-
-      user = data.session.user;
-
-      showDashboard();
-
-      await loadResults();
-
-    }
-
+  if (error) {
+    setAuthStatus(error.message,true);
+    return;
   }
-).catch(error => {
-  message("Startup error: " + error.message);
+
+  showSignedIn(data.user);
+  await loadResults();
+}
+
+async function signUp() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    setAuthStatus("Enter your email address and password.",true);
+    return;
+  }
+
+  if (password.length < 6) {
+    setAuthStatus("Use a password with at least 6 characters.",true);
+    return;
+  }
+
+  setAuthStatus("Creating your account...");
+
+  const {data,error} = await db.auth.signUp({
+    email,password
+  });
+
+  if (error) {
+    setAuthStatus(error.message,true);
+    return;
+  }
+
+  if (data.session && data.user) {
+    showSignedIn(data.user);
+    await loadResults();
+  } else {
+    setAuthStatus(
+      "Account created. Check your email for a confirmation link, then sign in."
+    );
+  }
+}
+
+async function addResult() {
+  if (!currentUser) return;
+
+  const value = Number($("multiplierInput").value);
+
+  if (!Number.isFinite(value) || value < 1) {
+    setStatus("Enter a valid multiplier of 1.00 or higher.",true);
+    return;
+  }
+
+  setStatus("Saving result...");
+
+  const {error} = await db
+    .from("aviator_results")
+    .insert({
+      user_id:currentUser.id,
+      multiplier:value
+    });
+
+  if (error) {
+    setStatus("Could not save result: "+error.message,true);
+    return;
+  }
+
+  $("multiplierInput").value = "";
+  await loadResults();
+  setStatus("Result saved successfully.");
+}
+
+async function importCSV() {
+  if (!currentUser) return;
+
+  const file = $("csvFile").files[0];
+
+  if (!file) {
+    $("importStatus").textContent = "Select a CSV file first.";
+    return;
+  }
+
+  $("importStatus").textContent = "Reading CSV file...";
+
+  try {
+    const text = await file.text();
+
+    const lines = text.split(/\r?\n/).filter(line=>line.trim());
+
+    if (lines.length < 2) {
+      throw new Error("The CSV file has no data rows.");
+    }
+
+    const headers = lines[0].split(",").map(h=>
+      h.trim().replace(/^"|"$/g,"").toLowerCase()
+    );
+
+    let index = headers.findIndex(h=>
+      ["multiplier","result","value"].includes(h)
+    );
+
+    if (index < 0) index = 0;
+
+    const records = [];
+
+    for (let i=1;i<lines.length;i++) {
+      const cells = lines[i].split(",");
+      const value = Number(
+        cells[index]?.trim().replace(/^"|"$/g,"")
+      );
+
+      if (Number.isFinite(value) && value >= 1) {
+        records.push({
+          user_id:currentUser.id,
+          multiplier:value
+        });
+      }
+    }
+
+    if (!records.length) {
+      throw new Error("No valid multipliers were found.");
+    }
+
+    const {error} = await db
+      .from("aviator_results")
+      .insert(records);
+
+    if (error) throw error;
+
+    $("importStatus").textContent =
+      records.length+" results imported successfully.";
+
+    $("csvFile").value = "";
+
+    await loadResults();
+
+  } catch(error) {
+    $("importStatus").textContent =
+      "Import failed: "+error.message;
+  }
+}
+
+function exportCSV() {
+  if (!filteredResults.length) {
+    setStatus("There are no results to export.");
+    return;
+  }
+
+  const rows = [
+    ["Multiplier","Created at"],
+    ...filteredResults.map(r=>[
+      r.multiplier,
+      r.created_at
+    ])
+  ];
+
+  const csv = rows.map(row=>
+    row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
+  ).join("\n");
+
+  const blob = new Blob([csv],{
+    type:"text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "aviator-results.csv";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+$("signInBtn").addEventListener("click",signIn);
+$("signUpBtn").addEventListener("click",signUp);
+$("addBtn").addEventListener("click",addResult);
+$("importBtn").addEventListener("click",importCSV);
+$("exportBtn").addEventListener("click",exportCSV);
+$("refreshBtn").addEventListener("click",loadResults);
+
+$("filterBtn").addEventListener("click",applyFilters);
+
+$("clearFilterBtn").addEventListener("click",()=>{
+  $("startDate").value = "";
+  $("endDate").value = "";
+  applyFilters();
+});
+
+$("multiplierInput").addEventListener("keydown",e=>{
+  if (e.key==="Enter") addResult();
+});
+
+$("signOutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  showSignedOut();
+});
+
+db.auth.getSession().then(async({data,error})=>{
+  if (error) {
+    setAuthStatus(error.message,true);
+    return;
+  }
+
+  if (data.session) {
+    showSignedIn(data.session.user);
+    await loadResults();
+  }
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if (event==="SIGNED_OUT" || !session) {
+    showSignedOut();
+  }
 });
 
 </script>
-
 </body>
 </html>
