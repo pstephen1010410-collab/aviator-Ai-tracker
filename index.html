@@ -51,7 +51,7 @@ button {
   background: #314b3b;
   color: white;
 }
-#message {
+#message, #saveMessage, #importMessage {
   padding: 10px;
   color: #ffcf70;
   overflow-wrap: anywhere;
@@ -73,6 +73,10 @@ td, th {
   padding: 10px;
   border-bottom: 1px solid #45604f;
   text-align: left;
+}
+small {
+  color: #c5d5ca;
+  line-height: 1.5;
 }
 </style>
 </head>
@@ -102,14 +106,29 @@ td, th {
   <div class="box">
     <h2>Add Completed Round</h2>
 
-    <input id="multiplier"
-    type="number" min="1" step="0.01"
+    <input id="multiplier" type="number"
+    min="1" step="0.01"
     placeholder="Enter multiplier, e.g. 2.45">
 
     <button id="saveBtn">Save Result</button>
     <button id="logoutBtn" class="secondary">Sign Out</button>
 
     <div id="saveMessage"></div>
+  </div>
+
+  <div class="box">
+    <h2>Import Historical Results</h2>
+
+    <small>
+      Select a CSV file containing your multipliers.
+      Use one multiplier per row under a column named multiplier.
+    </small>
+
+    <input id="csvFile" type="file" accept=".csv,text/csv">
+
+    <button id="importBtn">Import CSV Results</button>
+
+    <div id="importMessage"></div>
   </div>
 
   <div class="box">
@@ -140,6 +159,7 @@ td, th {
 
   <div class="box">
     <h2>Recent Results</h2>
+
     <table>
       <thead>
         <tr>
@@ -212,8 +232,8 @@ async function createAccount() {
   message("Creating your account...");
 
   const { data, error } = await supabase.auth.signUp({
-    email: email,
-    password: password
+    email,
+    password
   });
 
   if (error) {
@@ -246,8 +266,8 @@ async function signIn() {
 
   const { data, error } =
     await supabase.auth.signInWithPassword({
-      email: email,
-      password: password
+      email,
+      password
     });
 
   if (error) {
@@ -256,7 +276,6 @@ async function signIn() {
   }
 
   user = data.user;
-
   showDashboard();
   await loadResults();
 }
@@ -316,6 +335,113 @@ async function saveResult() {
     "Result saved successfully.";
 }
 
+/* CSV IMPORT */
+
+async function importCSV() {
+
+  const file = $("csvFile").files[0];
+
+  if (!file) {
+    $("importMessage").textContent =
+      "Please select a CSV file first.";
+    return;
+  }
+
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    $("importMessage").textContent =
+      "Please select a CSV file.";
+    return;
+  }
+
+  $("importBtn").disabled = true;
+  $("importMessage").textContent =
+    "Reading your CSV file...";
+
+  try {
+
+    const text = await file.text();
+
+    const lines = text
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)
+      .filter(line => line.trim() !== "");
+
+    const values = [];
+
+    for (let i = 0; i < lines.length; i++) {
+
+      const firstColumn = lines[i]
+        .split(",")[0]
+        .trim()
+        .replace(/^["']|["']$/g, "");
+
+      if (i === 0 && isNaN(Number(firstColumn))) {
+        continue;
+      }
+
+      const value = Number(firstColumn);
+
+      if (!Number.isFinite(value) || value < 1) {
+        throw new Error(
+          "Invalid multiplier on row " + (i + 1) +
+          ". Check your CSV file."
+        );
+      }
+
+      values.push(value);
+    }
+
+    if (values.length === 0) {
+      throw new Error("No valid multipliers were found.");
+    }
+
+    $("importMessage").textContent =
+      values.length + " results found. Saving...";
+
+    let saved = 0;
+
+    for (let i = 0; i < values.length; i += 500) {
+
+      const batch = values.slice(i, i + 500).map(value => ({
+        user_id: user.id,
+        multiplier: value
+      }));
+
+      const { error } = await supabase
+        .from("aviator_results")
+        .insert(batch);
+
+      if (error) {
+        throw new Error(
+          "Import stopped after " + saved +
+          " results. " + error.message
+        );
+      }
+
+      saved += batch.length;
+    }
+
+    $("importMessage").textContent =
+      saved + " results imported successfully.";
+
+    $("csvFile").value = "";
+
+    await loadResults();
+
+  } catch (error) {
+
+    $("importMessage").textContent =
+      "Import error: " + error.message;
+
+  } finally {
+
+    $("importBtn").disabled = false;
+
+  }
+}
+
+/* DASHBOARD STATISTICS */
+
 function updateDashboard() {
 
   const values = results.map(
@@ -347,7 +473,9 @@ function updateDashboard() {
 
   $("distribution").innerHTML = categories.map(
     ([name, test]) => {
+
       const count = values.filter(test).length;
+
       const percent = total
         ? (count / total * 100).toFixed(1)
         : "0.0";
@@ -357,6 +485,7 @@ function updateDashboard() {
           ${name}: ${count} (${percent}%)
         </div>
       `;
+
     }
   ).join("");
 
@@ -384,6 +513,7 @@ async function signOut() {
 $("createBtn").addEventListener("click", createAccount);
 $("loginBtn").addEventListener("click", signIn);
 $("saveBtn").addEventListener("click", saveResult);
+$("importBtn").addEventListener("click", importCSV);
 $("logoutBtn").addEventListener("click", signOut);
 
 supabase.auth.getSession().then(
