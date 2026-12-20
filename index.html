@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVIATOR AI TRACKER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:18px}
+header{text-align:center;padding:18px 0}
+h1{color:#35df91;font-size:25px;margin:0}
+header p{color:#9ca9ba;font-size:13px}
+.card{background:#151f30;border:1px solid #26364c;border-radius:12px;padding:16px;margin:14px 0}
+h2{font-size:17px;margin-top:0;color:#35df91}
+input,button{width:100%;padding:13px;border-radius:8px;font-size:16px;margin:6px 0}
+input{background:#0b1220;color:white;border:1px solid #40516a}
+button{border:0;background:#25c982;color:#07150e;font-weight:bold}
+button.secondary{background:#29384e;color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0b1220;padding:13px;border-radius:8px}
+.stat small{color:#9ca9ba}
+.stat strong{display:block;font-size:23px;margin-top:7px}
+#history{padding:0;list-style:none}
+#history li{padding:10px;border-bottom:1px solid #29384e;display:flex;justify-content:space-between}
+.green{color:#35df91}
+.red{color:#ff7777}
+.note{font-size:12px;color:#9ca9ba;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AVIATOR AI TRACKER</h1>
+<p>Historical multiplier analysis dashboard</p>
+</header>
+
+<div class="card">
+<h2>Enter Aviator Result</h2>
+<input id="multiplier" type="number" step="0.01" min="1" placeholder="Enter multiplier, e.g. 2.45">
+<button onclick="addResult()">SAVE RESULT</button>
+</div>
+
+<div class="card">
+<h2>Statistics Overview</h2>
+<div class="stats">
+<div class="stat"><small>Total Results</small><strong id="total">0</strong></div>
+<div class="stat"><small>Average Multiplier</small><strong id="average">0.00x</strong></div>
+<div class="stat"><small>Highest Result</small><strong id="highest">0.00x</strong></div>
+<div class="stat"><small>Results Above 2x</small><strong id="above">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Multiplier Distribution</h2>
+<div id="distribution" class="note">Enter results to see the distribution.</div>
+</div>
+
+<div class="card">
+<h2>Recent Results</h2>
+<ul id="history"></ul>
+<button class="secondary" onclick="exportCSV()">EXPORT RESULTS AS CSV</button>
+<button class="secondary" onclick="clearResults()">CLEAR ALL RESULTS</button>
+</div>
+
+<p class="note">
+Important: This dashboard analyses results you enter. Historical patterns cannot reliably predict the next Aviator multiplier. All results are stored in this browser on this device.
+</p>
+
+<script>
+let results = JSON.parse(localStorage.getItem("aviatorResults") || "[]");
+
+function save(){
+ localStorage.setItem("aviatorResults",JSON.stringify(results));
+ render();
+}
+
+function addResult(){
+ const input=document.getElementById("multiplier");
+ const value=Number(input.value);
+
+ if(!input.value || !Number.isFinite(value) || value<1){
+  alert("Enter a valid multiplier of 1.00x or higher.");
+  return;
+ }
+
+ results.unshift({value:value,date:new Date().toLocaleString()});
+ save();
+ input.value="";
+}
+
+function render(){
+ document.getElementById("total").textContent=results.length;
+
+ if(results.length===0){
+  document.getElementById("average").textContent="0.00x";
+  document.getElementById("highest").textContent="0.00x";
+  document.getElementById("above").textContent="0";
+  document.getElementById("history").innerHTML="";
+  document.getElementById("distribution").textContent="Enter results to see the distribution.";
+  return;
+ }
+
+ const values=results.map(r=>r.value);
+ const average=values.reduce((a,b)=>a+b,0)/values.length;
+
+ document.getElementById("average").textContent=average.toFixed(2)+"x";
+ document.getElementById("highest").textContent=Math.max(...values).toFixed(2)+"x";
+ document.getElementById("above").textContent=values.filter(v=>v>=2).length;
+
+ const groups=[
+  {name:"Below 1.50x",test:v=>v<1.5},
+  {name:"1.50x–1.99x",test:v=>v>=1.5&&v<2},
+  {name:"2.00x–4.99x",test:v=>v>=2&&v<5},
+  {name:"5.00x–9.99x",test:v=>v>=5&&v<10},
+  {name:"10.00x and above",test:v=>v>=10}
+ ];
+
+ document.getElementById("distribution").innerHTML=groups.map(g=>{
+  const count=values.filter(g.test).length;
+  const percentage=(count/values.length*100).toFixed(1);
+  return `<p>${g.name}: <strong>${count}</strong> (${percentage}%)</p>`;
+ }).join("");
+
+ document.getElementById("history").innerHTML=results.slice(0,30).map(r=>
+  `<li><span>${r.date}</span><strong class="${r.value>=2?'green':'red'}">${r.value.toFixed(2)}x</strong></li>`
+ ).join("");
+}
+
+function exportCSV(){
+ if(results.length===0){alert("There are no results to export.");return;}
+ const rows=["Multiplier,Date",...results.map(r=>`${r.value},"${r.date}"`)];
+ const blob=new Blob([rows.join("\n")],{type:"text/csv"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="aviator-results.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function clearResults(){
+ if(confirm("Are you sure you want to delete all saved results?")){
+  results=[];
+  save();
+ }
+}
+
+render();
+</script>
+</body>
+</html>
